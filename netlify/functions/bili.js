@@ -63,7 +63,15 @@ exports.handler = async (event) => {
     if (op === "ping") return json(200, { ok: true, bvid, qn_served: r.quality, quality: r.quality, quality_name: QN_NAME[r.quality] || String(r.quality), upstream_host: new URL(r.url).hostname });
     if (op === "stream") {
       const referer = "https://www.bilibili.com/video/" + bvid;
-      const range = (event.headers && (event.headers.range || event.headers.Range)) || null;
+      let range = (event.headers && (event.headers.range || event.headers.Range)) || null;
+      const m = range && /^bytes=(\d+)-(\d*)$/.exec(range);
+      if (m) {
+        const start = parseInt(m[1], 10);
+        const end = m[2] ? parseInt(m[2], 10) : start + 8 * 1024 * 1024 - 1;
+        if (!m[2] || end - start + 1 > 8 * 1024 * 1024) range = "bytes=" + start + "-" + (start + 8 * 1024 * 1024 - 1);
+      } else {
+        range = "bytes=0-8388607";
+      }
       for (const u of [r.url, ...r.backups]) {
         for (const ref of [null, referer]) {
           const headers = { "User-Agent": CDN_UA };
