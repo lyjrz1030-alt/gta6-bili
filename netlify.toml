@@ -1,0 +1,12 @@
+[build]
+  functions = "netlify/functions"
+[[redirects]]
+  from = "/bili/*"
+  to = "/.netlify/functions/bili?op=:splat"
+  status = 200
+
+
+
+
+
+
